@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7faf7">
+<title>习惯打卡</title>
+<style>
+:root{--bg:#f5f8f5;--card:#fff;--ink:#243329;--muted:#7b887f;--green:#23834d;--pale:#e1f2e7;--line:#e8eee9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+main{max-width:520px;margin:auto;padding:22px 18px 36px}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 18px;gap:12px}
+h1{font-size:25px;margin:0 0 6px;font-weight:750;letter-spacing:-.5px}.sub{font-size:13px;color:var(--muted)}
+.pill{background:var(--pale);color:var(--green);border-radius:20px;padding:7px 11px;font-size:12px;font-weight:650;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:14px;padding:13px 8px;font-size:14px;font-weight:650}
+.tab.active{background:var(--pale);border-color:#cce6d4;color:var(--green)}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 5px 22px #1b39200a;margin-bottom:14px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.monthtitle{font-size:18px;font-weight:700}.nav{border:0;background:#f1f5f1;width:36px;height:36px;border-radius:50%;font-size:20px;color:var(--ink)}
+.week,.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;text-align:center}
+.week{margin-bottom:8px;color:var(--muted);font-size:12px}
+.day{border:0;background:transparent;aspect-ratio:1;border-radius:13px;font-size:14px;color:var(--ink);position:relative}
+.day.done{background:var(--pale);color:var(--green);font-weight:750}.day.done:after{content:"✓";position:absolute;font-size:9px;right:5px;top:3px}
+.day.today{outline:1.5px solid var(--green);outline-offset:-2px}.day:disabled{opacity:.25}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0 2px;border-top:1px solid var(--line);margin-top:14px}
+.setting label{font-size:13px;font-weight:650}.setting small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+select{border:1px solid var(--line);border-radius:11px;background:#fff;padding:9px 12px;font-size:14px;color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border-radius:17px;padding:15px;box-shadow:0 5px 22px #1b39200a}
+.stat strong{display:block;font-size:24px;line-height:1.2;margin-bottom:5px;color:var(--green)}
+.stat span{font-size:12px;color:var(--muted)}
+.progress{height:8px;background:#edf2ee;border-radius:10px;overflow:hidden;margin-top:12px}.bar{height:100%;background:#54a875;border-radius:10px;width:0}
+.hint{font-size:12px;line-height:1.65;color:var(--muted);text-align:center;margin:16px 8px 0}
+.actions{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.textbtn{border:0;background:transparent;color:var(--green);font-size:13px;padding:8px 0}
+.toast{font-size:12px;color:var(--green);min-height:18px;text-align:center;margin-top:7px}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>✨ 习惯打卡</h1><div class="sub">每周完成目标就很好，不必追求全勤</div></div><div class="pill">每周目标制</div></header>
+<div class="tabs" role="tablist" aria-label="选择打卡习惯">
+<button class="tab active" id="brushTab" role="tab" aria-selected="true">🌙 睡前刷牙</button>
+<button class="tab" id="fastTab" role="tab" aria-selected="false">🥗 16+8 饮食</button>
+</div>
+<section class="card">
+ <div class="monthbar"><button class="nav" id="prev" aria-label="上个月">‹</button><div class="monthtitle" id="monthLabel"></div><button class="nav" id="next" aria-label="下个月">›</button></div>
+ <div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+ <div class="calendar" id="calendar"></div>
+ <div class="toast" id="toast" aria-live="polite"></div>
+ <div class="setting"><div><label for="goal">每周打卡目标</label><small>每周一至周日统计</small></div>
+ <select id="goal"><option value="1">每周 1 次</option><option value="2">每周 2 次</option><option value="3">每周 3 次</option><option value="4" selected>每周 4 次</option><option value="5">每周 5 次</option><option value="6">每周 6 次</option><option value="7">每周 7 次</option></select></div>
+ <div class="actions"><button class="textbtn" id="todayBtn">回到本月</button><button class="textbtn" id="clearBtn">清除本月记录</button></div>
+</section>
+<section class="stats">
+ <div class="stat"><strong id="weekProgress">0 / 4</strong><span>本周完成 / 目标</span><div class="progress"><div class="bar" id="bar"></div></div></div>
+ <div class="stat"><strong id="weekStatus">继续加油</strong><span>本周目标状态</span></div>
+ <div class="stat"><strong id="monthCount">0 次</strong><span>本月累计打卡</span></div>
+ <div class="stat"><strong id="streak">0 周</strong><span>连续达标周数</span></div>
+</section>
+<p class="hint">点击日期即可打卡或取消。两个习惯分别记录、分别统计，每周达到目标次数就算达标。<br>数据保存在当前设备的浏览器中。</p>
+</main>
+<script>
+// 保留旧版刷牙数据键名，确保原有记录继续显示。
+const HABITS={
+ brush:{title:'睡前刷牙',key:'sleep-brush-checkins-v2',goalKey:'sleep-brush-weekly-goal-v1'},
+ fast:{title:'16+8 饮食',key:'fasting-16-8-checkins-v1',goalKey:'fasting-16-8-weekly-goal-v1'}
+};
+let active='brush';
+const state={};
+for(const [id,h] of Object.entries(HABITS)){
+ let checks={};try{checks=JSON.parse(localStorage.getItem(h.key)||'{}')||{}}catch(e){checks={}}
+ let goal=Number(localStorage.getItem(h.goalKey)||4);if(!Number.isInteger(goal)||goal<1||goal>7)goal=4;
+ state[id]={checks,goal};
+}
+let shown=new Date();shown.setDate(1);
+const pad=n=>String(n).padStart(2,'0');
+const keyFor=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const today=new Date(),todayKey=keyFor(today.getFullYear(),today.getMonth(),today.getDate());
+const current=()=>state[active];
+const save=()=>localStorage.setItem(HABITS[active].key,JSON.stringify(current().checks));
+const checkedKeys=()=>Object.keys(current().checks).filter(k=>current().checks[k]).sort();
+function mondayOf(date){let d=new Date(date.getFullYear(),date.getMonth(),date.getDate());let shift=(d.getDay()+6)%7;d.setDate(d.getDate()-shift);return d}
+function weekCount(date){let checks=current().checks,start=mondayOf(date),n=0;for(let i=0;i<7;i++){let d=new Date(start);d.setDate(start.getDate()+i);if(checks[keyFor(d.getFullYear(),d.getMonth(),d.getDate())])n++}return n}
+function render(){
+ const y=shown.getFullYear(),m=shown.getMonth(),checks=current().checks,goal=current().goal;
+ document.getElementById('monthLabel').textContent=`${y}年${m+1}月`;
+ const cal=document.getElementById('calendar');cal.innerHTML='';const offset=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+ for(let i=0;i<offset;i++)cal.append(document.createElement('div'));
+ for(let d=1;d<=days;d++){
+  const k=keyFor(y,m,d),b=document.createElement('button');b.className='day'+(checks[k]?' done':'')+(k===todayKey?' today':'');b.textContent=d;
+  const date=new Date(y,m,d);if(date>new Date(today.getFullYear(),today.getMonth(),today.getDate()))b.disabled=true;
+  b.setAttribute('aria-label',`${m+1}月${d}日${checks[k]?'已完成':'未完成'}`);
+  b.addEventListener('click',()=>{if(current().checks[k])delete current().checks[k];else current().checks[k]=true;save();render();document.getElementById('toast').textContent=current().checks[k]?'打卡成功，今天又完成了一件小事！':'已取消这天的打卡';});
+  cal.append(b);
+ }
+ const thisWeek=weekCount(today),pct=Math.min(100,Math.round(thisWeek/goal*100));
+ document.getElementById('weekProgress').textContent=`${thisWeek} / ${goal}`;
+ document.getElementById('bar').style.width=pct+'%';
+ document.getElementById('weekStatus').textContent=thisWeek>=goal?'本周已达标 🎉':`还差 ${goal-thisWeek} 次`;
+ const monthPrefix=`${y}-${pad(m+1)}-`,monthTotal=checkedKeys().filter(k=>k.startsWith(monthPrefix)).length;
+ document.getElementById('monthCount').textContent=monthTotal+' 次';
+ let streak=0,cursor=mondayOf(today);if(weekCount(today)<goal)cursor.setDate(cursor.getDate()-7);
+ while(weekCount(cursor)>=goal){streak++;cursor.setDate(cursor.getDate()-7)}
+ document.getElementById('streak').textContent=streak+' 周';
+ document.getElementById('goal').value=String(goal);
+ document.getElementById('brushTab').classList.toggle('active',active==='brush');
+ document.getElementById('fastTab').classList.toggle('active',active==='fast');
+ document.getElementById('brushTab').setAttribute('aria-selected',String(active==='brush'));
+ document.getElementById('fastTab').setAttribute('aria-selected',String(active==='fast'));
+}
+function switchHabit(id){active=id;document.getElementById('toast').textContent='';render()}
+document.getElementById('brushTab').onclick=()=>switchHabit('brush');
+document.getElementById('fastTab').onclick=()=>switchHabit('fast');
+document.getElementById('goal').addEventListener('change',e=>{current().goal=Number(e.target.value);localStorage.setItem(HABITS[active].goalKey,String(current().goal));render();document.getElementById('toast').textContent=`每周目标已调整为 ${current().goal} 次`});
+document.getElementById('prev').onclick=()=>{shown.setMonth(shown.getMonth()-1);render()};
+document.getElementById('next').onclick=()=>{shown.setMonth(shown.getMonth()+1);render()};
+document.getElementById('todayBtn').onclick=()=>{shown=new Date();shown.setDate(1);render()};
+document.getElementById('clearBtn').onclick=()=>{const y=shown.getFullYear(),m=shown.getMonth();if(confirm(`确定清除「${HABITS[active].title}」${y}年${m+1}月的打卡记录吗？`)){Object.keys(current().checks).forEach(k=>{if(k.startsWith(`${y}-${pad(m+1)}-`))delete current().checks[k]});save();render();document.getElementById('toast').textContent='本月记录已清除'}};
+render();
+</script>
+</body></html>
