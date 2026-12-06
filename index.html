@@ -42,7 +42,7 @@ select{border:1px solid var(--line);border-radius:11px;background:#fff;padding:9
 <header><div><h1>✨ 习惯打卡</h1><div class="sub">每周完成目标就很好，不必追求全勤</div></div><div class="pill">每周目标制</div></header>
 <div class="tabs" role="tablist" aria-label="选择打卡习惯">
 <button class="tab active" id="brushTab" role="tab" aria-selected="true">🌙 睡前刷牙</button>
-<button class="tab" id="fastTab" role="tab" aria-selected="false">🥗 16+8 饮食</button>
+<button class="tab" id="fastTab" role="tab" aria-selected="false">🌙 8点后不吃东西</button>
 </div>
 <section class="card">
  <div class="monthbar"><button class="nav" id="prev" aria-label="上个月">‹</button><div class="monthtitle" id="monthLabel"></div><button class="nav" id="next" aria-label="下个月">›</button></div>
@@ -65,7 +65,7 @@ select{border:1px solid var(--line);border-radius:11px;background:#fff;padding:9
 // 保留旧版刷牙数据键名，确保原有记录继续显示。
 const HABITS={
  brush:{title:'睡前刷牙',key:'sleep-brush-checkins-v2',goalKey:'sleep-brush-weekly-goal-v1'},
- fast:{title:'16+8 饮食',key:'fasting-16-8-checkins-v1',goalKey:'fasting-16-8-weekly-goal-v1'}
+ fast:{title:'8点后不吃东西',key:'fasting-16-8-checkins-v1',goalKey:'fasting-16-8-weekly-goal-v1'}
 };
 let active='brush';
 const state={};
